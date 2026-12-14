@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Gartic Phone — The Telephone Game</title>
+  <meta name="description" content="Play Gartic Phone online with friends or solo: all 15 official game modes, full drawing studio, zero-setup multiplayer rooms, album watch party, and GIF export." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Gartic Phone — The Telephone Game" />
+  <meta property="og:description" content="Draw, guess, animate, and laugh through all 15 Gartic Phone game modes right in your browser." />
+  <meta name="theme-color" content="#2d1696" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233d20b8'/%3E%3Cpath d='M18 40c0-11 8-20 19-20h9v10h-9c-5 0-9 4-9 10v6H18v-6z' fill='%23facc15'/%3E%3Ccircle cx='44' cy='40' r='8' fill='%2322c55e'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=1" />
+</head>
+<body>
+  <!-- Subtle Floating Doodle Pattern Backdrop -->
+  <div class="bg-doodles" aria-hidden="true"></div>
+
+  <!-- Global Top Controls (Sound + LLC Back Link) -->
+  <div class="top-utility">
+    <a class="util-pill" href="https://landrcy.github.io/" title="Back to LLC">LLC</a>
+    <button type="button" class="util-pill" id="btn-sound" aria-label="Toggle sound effects" title="Toggle sound">
+      <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      <span id="sound-label">SFX</span>
+    </button>
+  </div>
+
+  <!-- Floating Reaction & Toast Layers -->
+  <div class="reaction-stage" id="reaction-stage" aria-hidden="true"></div>
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <!-- =====================================================================
+       SCREEN 1: HOME / CHARACTER & JOIN
+       ===================================================================== -->
+  <main class="screen" id="screen-home">
+    <header class="gp-hero">
+      <div class="gp-logo-wrap">
+        <span class="gp-logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 56 56" width="54" height="54">
+            <rect width="56" height="56" rx="16" fill="#ffffff"/>
+            <path d="M15 35c0-10 7.5-18 17.5-18h8.5v8.5h-8.5c-5 0-9 4-9 9.5v5H15v-5z" fill="#4f46e5"/>
+            <path d="M36 29l9 9-4 4-9-9z" fill="#facc15" stroke="#1e1b4b" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="38" cy="39" r="5.5" fill="#22c55e"/>
+          </svg>
+        </span>
+        <div class="gp-logo-copy">
+          <h1 class="gp-logo">GARTIC PHONE</h1>
+          <p class="gp-tagline">THE TELEPHONE GAME</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="home-card">
+      <!-- Left: Character Customizer & Play Controls -->
+      <div class="home-panel home-play">
+        <div class="invite-banner" id="home-invite-banner" hidden>
+          <span>JOINING ROOM <strong id="home-invite-code"></strong></span>
+          <button type="button" class="link-btn" id="btn-cancel-invite">Create new instead</button>
+        </div>
+
+        <h2 class="panel-heading">CHOOSE A CHARACTER &amp; NICKNAME</h2>
+
+        <div class="avatar-picker-row">
+          <button type="button" class="circle-btn" id="btn-av-prev" aria-label="Previous avatar">&#8249;</button>
+          <button type="button" class="avatar-hero-btn" id="btn-av-open" title="Pick avatar">
+            <span id="home-avatar-preview"></span>
+            <span class="avatar-edit-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            </span>
+          </button>
+          <button type="button" class="circle-btn" id="btn-av-next" aria-label="Next avatar">&#8250;</button>
+        </div>
+        <div class="avatar-name-label" id="home-avatar-name">Mochi Cat</div>
+
+        <!-- Expandable 24-Avatar Grid -->
+        <div class="avatar-drawer" id="avatar-drawer" hidden></div>
+
+        <div class="nick-field">
+          <input id="input-nickname" class="gp-input" type="text" maxlength="18" placeholder="Your nickname…" autocomplete="off" spellcheck="false" />
+        </div>
+
+        <div class="home-cta-stack">
+          <button type="button" class="gp-btn is-primary is-xl" id="btn-home-start">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
+            <span id="home-start-label">START</span>
+          </button>
+
+          <div class="home-sub-actions">
+            <div class="join-code-inline">
+              <input id="input-room-code" class="gp-input is-sm" type="text" maxlength="8" placeholder="ROOM CODE" autocomplete="off" spellcheck="false" aria-label="Join with room code" />
+              <button type="button" class="gp-btn is-secondary is-sm" id="btn-join-code">JOIN</button>
+            </div>
+            <button type="button" class="gp-btn is-accent is-sm" id="btn-quick-solo" title="Start 5-frame solo animation right away">
+              <span>SOLO ANIMATION</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Official 5-Step How To Play Carousel -->
+      <div class="home-panel home-howto">
+        <h2 class="panel-heading">HOW TO PLAY</h2>
+        <div class="howto-stage" id="howto-stage"></div>
+        <div class="howto-nav">
+          <button type="button" class="circle-btn is-sm" id="btn-howto-prev" aria-label="Previous step">&#8249;</button>
+          <div class="howto-dots" id="howto-dots"></div>
+          <button type="button" class="circle-btn is-sm" id="btn-howto-next" aria-label="Next step">&#8250;</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       SCREEN 2: MULTIPLAYER & MODES LOBBY
+       ===================================================================== -->
+  <section class="screen" id="screen-lobby" hidden>
+    <header class="compact-header">
+      <button type="button" class="gp-btn is-ghost is-sm" id="btn-lobby-back">&#8592; BACK</button>
+      <div class="compact-brand">
+        <span class="compact-logo">GARTIC PHONE</span>
+        <span class="room-badge" id="lobby-room-badge">ROOM —</span>
+        <span class="net-badge" id="lobby-net-badge">Online</span>
+      </div>
+      <div class="header-spacer"></div>
+    </header>
+
+    <div class="lobby-grid">
+      <!-- Left: Players List -->
+      <aside class="gp-card lobby-players-card">
+        <div class="card-top-bar">
+          <h2 class="card-title">PLAYERS <span id="lobby-player-count">1 / 14</span></h2>
+          <select id="select-max-players" class="gp-select is-compact" aria-label="Max players"></select>
+        </div>
+
+        <ul class="player-list" id="lobby-player-list"></ul>
+
+        <div class="lobby-host-tools" id="lobby-host-tools">
+          <button type="button" class="gp-btn is-ghost is-sm" id="btn-add-bot">+ ADD BOT</button>
+          <button type="button" class="gp-btn is-ghost is-sm" id="btn-add-hotseat">+ PASS &amp; PLAY</button>
+        </div>
+      </aside>
+
+      <!-- Right: Presets (All 15 Modes) & Custom Settings -->
+      <section class="gp-card lobby-modes-card">
+        <div class="mode-tabs" role="tablist">
+          <button type="button" class="mode-tab is-active" id="tab-presets" role="tab" aria-selected="true">PRESETS (15)</button>
+          <button type="button" class="mode-tab" id="tab-custom" role="tab" aria-selected="false">CUSTOM SETTINGS</button>
+        </div>
+
+        <div class="presets-pane" id="pane-presets">
+          <div class="preset-grid" id="preset-grid"></div>
+          <div class="preset-detail-bar" id="preset-detail-bar"></div>
+        </div>
+
+        <div class="custom-pane" id="pane-custom" hidden>
+          <div class="custom-grid" id="custom-grid"></div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="lobby-action-bar">
+      <button type="button" class="gp-btn is-secondary is-lg" id="btn-invite">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span>INVITE</span>
+      </button>
+      <button type="button" class="gp-btn is-primary is-lg" id="btn-lobby-start">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
+        <span>START</span>
+      </button>
+    </footer>
+  </section>
+
+  <!-- =====================================================================
+       SCREEN 3: ACTIVE GAME (WRITE / DRAW STUDIO / WAITING / PASS CURTAIN)
+       ===================================================================== -->
+  <section class="screen" id="screen-game" hidden>
+    <header class="game-hud">
+      <div class="hud-left">
+        <span class="hud-pill is-turn" id="hud-turn">TURN 1 / 4</span>
+        <span class="hud-pill is-mode" id="hud-mode">NORMAL</span>
+        <span class="hud-pill is-ready" id="hud-ready">0 / 4 DONE</span>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-active-player" id="hud-active-player" hidden></div>
+      </div>
+
+      <div class="hud-right">
+        <button type="button" class="gp-btn is-warn is-sm" id="btn-host-skip" hidden>NEXT TURN &#8594;</button>
+        <div class="timer-ring" id="hud-timer" aria-label="Time remaining">
+          <svg viewBox="0 0 44 44" width="46" height="46">
+            <circle class="timer-track" cx="22" cy="22" r="18" />
+            <circle class="timer-progress" id="timer-arc" cx="22" cy="22" r="18" />
+          </svg>
+          <span class="timer-val" id="timer-val">60</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Pass & Play Privacy Curtain -->
+    <div class="curtain-card" id="hotseat-curtain" hidden>
+      <p class="curtain-eyebrow">PASS THE DEVICE TO</p>
+      <div class="curtain-avatar" id="curtain-avatar"></div>
+      <h2 class="curtain-name" id="curtain-name">Player 2</h2>
+      <p class="curtain-hint">Make sure nobody else is peeking!</p>
+      <button type="button" class="gp-btn is-primary is-lg" id="btn-curtain-ready">I'M READY!</button>
+    </div>
+
+    <!-- WRITE / DESCRIBE STAGE -->
+    <div class="write-stage" id="stage-write" hidden>
+      <div class="write-card">
+        <div class="task-banner">
+          <h2 class="task-title" id="write-title">WRITE A SENTENCE</h2>
+          <p class="task-sub" id="write-sub"></p>
+        </div>
+
+        <div class="write-prev-art" id="write-prev-art" hidden>
+          <img id="write-prev-img" alt="Drawing to describe" />
+        </div>
+
+        <div class="write-prev-story" id="write-prev-story" hidden>
+          <span class="story-tag">PREVIOUS LINE</span>
+          <p id="write-prev-text"></p>
+        </div>
+
+        <div class="write-input-row">
+          <input id="input-write" class="gp-input is-write" type="text" maxlength="110" placeholder="Type something wild…" autocomplete="off" />
+          <button type="button" class="circle-btn is-dice" id="btn-random-prompt" title="Random funny prompt">🎲</button>
+        </div>
+
+        <div class="write-actions">
+          <button type="button" class="gp-btn is-primary is-lg" id="btn-write-done">DONE!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FULL GARTIC PHONE DRAWING STUDIO -->
+    <div class="draw-stage" id="stage-draw" hidden>
+      <div class="draw-prompt-bar">
+        <div class="draw-prompt-copy">
+          <span class="draw-prompt-label" id="draw-title">DRAW THIS SENTENCE</span>
+          <strong class="draw-prompt-text" id="draw-prompt"></strong>
+        </div>
+
+        <!-- Reference Peek (Knock-Off) / Onion Controls (Animation, Solo, Background) -->
+        <div class="draw-special-controls">
+          <div class="onion-controls" id="onion-controls" hidden>
+            <button type="button" class="mini-pill is-on" id="btn-onion-toggle">ONION ON</button>
+            <input type="range" id="range-onion" min="0" max="75" value="32" aria-label="Onion skin opacity" />
+          </div>
+          <button type="button" class="mini-pill" id="btn-ref-peek" hidden>SHOW REFERENCE</button>
+          <div class="zoom-controls">
+            <button type="button" class="mini-pill" id="btn-zoom-out" title="Zoom out (-)">−</button>
+            <button type="button" class="mini-pill" id="btn-zoom-reset" title="Reset zoom (0)">100%</button>
+            <button type="button" class="mini-pill" id="btn-zoom-in" title="Zoom in (+)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="studio-workspace">
+        <!-- Left Rail: 18 Official Colors + Custom + 5 Brush Sizes + Opacity -->
+        <div class="studio-rail rail-left">
+          <div class="palette-grid" id="palette-grid" role="group" aria-label="Color palette"></div>
+          <label class="custom-color-row" title="Custom color">
+            <span class="custom-color-swatch" id="custom-color-swatch"></span>
+            <span>Custom</span>
+            <input type="color" id="input-custom-color" value="#000000" />
+          </label>
+
+          <div class="rail-divider"></div>
+
+          <div class="size-row" id="brush-sizes" role="group" aria-label="Brush thickness"></div>
+
+          <label class="opacity-row">
+            <span>Opacity <strong id="opacity-val">100%</strong></span>
+            <input type="range" id="range-opacity" min="15" max="100" value="100" />
+          </label>
+        </div>
+
+        <!-- Center: Crisp 758x424 Drawing Board + Optional Reference Overlay -->
+        <div class="studio-center">
+          <div class="ref-popover" id="ref-popover" hidden>
+            <span class="ref-tag">COPY THIS!</span>
+            <img id="ref-img" alt="Reference drawing to copy" />
+          </div>
+          <div class="canvas-mount" id="canvas-mount"></div>
+        </div>
+
+        <!-- Right Rail: All 10 Tools + Undo / Redo / Clear -->
+        <div class="studio-rail rail-right">
+          <div class="tool-grid" id="tool-grid" role="group" aria-label="Drawing tools"></div>
+          <div class="rail-divider"></div>
+          <div class="action-tool-grid">
+            <button type="button" class="tool-btn" id="btn-undo" title="Undo (Ctrl+Z)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            </button>
+            <button type="button" class="tool-btn" id="btn-redo" title="Redo (Ctrl+Y)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+            </button>
+            <button type="button" class="tool-btn is-danger" id="btn-clear" title="Clear canvas">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="studio-footer">
+        <div class="ready-avatars" id="ready-avatars"></div>
+        <button type="button" class="gp-btn is-primary is-lg" id="btn-draw-done">DONE!</button>
+      </div>
+    </div>
+
+    <!-- WAITING OVERLAY (when done early while others finish) -->
+    <div class="waiting-card" id="stage-waiting" hidden>
+      <div class="waiting-spinner" aria-hidden="true"></div>
+      <h2>WAITING FOR OTHER PLAYERS…</h2>
+      <p id="waiting-progress">1 / 4 DONE</p>
+      <div class="waiting-actions">
+        <button type="button" class="gp-btn is-secondary" id="btn-edit-again">EDIT MY ENTRY</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       SCREEN 4: ALBUM WATCH PARTY / FLIPBOOK REVEAL & GIF EXPORT
+       ===================================================================== -->
+  <section class="screen" id="screen-reveal" hidden>
+    <header class="compact-header">
+      <button type="button" class="gp-btn is-ghost is-sm" id="btn-reveal-home">&#8592; LEAVE</button>
+      <div class="compact-brand">
+        <span class="compact-logo">ALBUM REVEAL</span>
+        <span class="room-badge" id="reveal-mode-badge">NORMAL</span>
+      </div>
+      <div class="reveal-header-actions">
+        <button type="button" class="gp-btn is-accent is-sm" id="btn-show-podium" hidden>🏆 PODIUM</button>
+        <button type="button" class="gp-btn is-primary is-sm" id="btn-play-again">PLAY AGAIN</button>
+      </div>
+    </header>
+
+    <div class="reveal-grid">
+      <!-- Left: Books Sidebar -->
+      <aside class="gp-card reveal-sidebar">
+        <h2 class="card-title">BOOKS</h2>
+        <ul class="book-list" id="reveal-book-list"></ul>
+      </aside>
+
+      <!-- Center: The Telephone Album / Flipbook / Podium -->
+      <section class="gp-card reveal-stage-card">
+        <div class="reveal-top-bar">
+          <div class="reveal-owner" id="reveal-owner"></div>
+          <div class="export-buttons">
+            <button type="button" class="gp-btn is-secondary is-sm" id="btn-dl-gif">DOWNLOAD GIF</button>
+            <button type="button" class="gp-btn is-ghost is-sm" id="btn-dl-png">DOWNLOAD PNG</button>
+          </div>
+        </div>
+
+        <!-- Standard Chain Timeline View -->
+        <div class="album-feed" id="album-feed"></div>
+
+        <!-- Animation / Flipbook Player View -->
+        <div class="flipbook-stage" id="flipbook-stage" hidden>
+          <div class="flipbook-frame-wrap">
+            <img id="flipbook-img" alt="Animated frame" />
+            <div class="flipbook-author-tag" id="flipbook-author-tag"></div>
+          </div>
+          <div class="flipbook-controls">
+            <button type="button" class="gp-btn is-secondary is-sm" id="btn-flip-play">PAUSE</button>
+            <label class="fps-control">
+              <span>Speed: <strong id="flip-fps-val">4 FPS</strong></span>
+              <input type="range" id="range-flip-fps" min="1" max="12" value="4" />
+            </label>
+          </div>
+          <div class="flipbook-strip" id="flipbook-strip"></div>
+        </div>
+
+        <!-- Score Mode Podium Overlay -->
+        <div class="podium-stage" id="podium-stage" hidden></div>
+
+        <!-- Bottom Reveal Stepper + Live Emoji Reactions -->
+        <div class="reveal-footer">
+          <div class="reaction-bar" id="reaction-bar" aria-label="Send live reaction"></div>
+          <div class="reveal-nav-btns" id="reveal-host-nav">
+            <button type="button" class="gp-btn is-ghost is-sm" id="btn-reveal-all">REVEAL ALL</button>
+            <button type="button" class="gp-btn is-primary" id="btn-reveal-next">NEXT &#8594;</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <script type="module" src="js/app.js?v=1"></script>
+</body>
+</html>
